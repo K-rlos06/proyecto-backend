@@ -1,11 +1,20 @@
 const express = require('express');
 const router = express.Router();
-const juegoControllers = require('../controller/juegoController');
+const juegoController = require('../controller/juegoController');
 
+// Crear juego
 router.post('/', juegoController.crearJuego);
-router.get('/', juegoControllers.obtenerJuego);
+
+// Obtener todos los juegos
+router.get('/', juegoController.obtenerJuegos);
+
+// Obtener juego por ID
 router.get('/:id', juegoController.obtenerJuegoPorId);
+
+// Actualizar juego
 router.put('/:id', juegoController.actualizarJuego);
-router.delete('/:id', juegoControllers.eliminarJuego);
+
+// Eliminar juego
+router.delete('/:id', juegoController.eliminarJuego);
 
 module.exports = router;

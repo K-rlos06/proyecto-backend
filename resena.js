@@ -1,21 +1,21 @@
-const mongoose = requiere('mongoose');
+const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
-const ResenaSchena = new mongoose.Schema({
-    juegos: {
-        type: Schema, Types,objectId,
-        ref: 'juego',
+const resenaSchema = new Schema({
+    juegoId: {
+        type:  mongoose.Schema.Types.ObjectId,  
+        ref: 'Juego',                  
         required: true
     },
 
-    puntuacion:{
+    puntuacion: {
         type: Number,
         required: true,
         min: 1,
         max: 100
     },
 
-    texto:{
+    texto: {
         type: String,
         required: [true, 'el texto de la reseña es obligatorio']
     },
@@ -23,9 +23,10 @@ const ResenaSchena = new mongoose.Schema({
     autor: {
         type: String,
         default: 'usuario GameTracker'
-    },
+    }
 
-    tiemstampos: true
+}, { 
+    timestamps: true
 });
 
-module.exports = mongoose.model('Resena', ResenaSchena);
+module.exports = mongoose.model('Resena', resenaSchema);

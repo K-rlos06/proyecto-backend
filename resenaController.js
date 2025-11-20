@@ -1,72 +1,78 @@
-const resena = require("../models/resena");
+const Resena = require("../models/resena");
 
-const resena = requiere('../models/Resena');
-exports.creaeResena = async (requestAnimationFrame, res) => {
+// Crear reseña
+exports.crearResena = async (req, res) => {
     try {
-        const nuevaResena = new resena(req.body);
+        const nuevaResena = new Resena(req.body);
         await nuevaResena.save();
         res.status(201).json(nuevaResena);
     } catch (error) {
         res.status(400).json({
-            error: 'eror al crear la reseña', 
-            details: error.message });
-
+            error: 'Error al crear la reseña',
+            details: error.message
+        });
     }
 };
 
-exports.obtenerResena = async (req, res) => {
+// Obtener todas las reseñas
+exports.obtenerResenas = async (req, res) => {
     try {
-        const filtro = req.query.juegoId ? {juego: req.query.juegoId} : {};
+        const filtro = req.query.juegoId ? { juegoId: req.query.juegoId } : {};
+        const resenas = await Resena.find(filtro).populate('juegoId', 'nombre');
+        res.status(200).json(resenas);
+    } catch (error) {
+        res.status(500).json({ error: 'Error al obtener las reseñas' });
+    }
+};
+
+// Obtener reseña por ID
+exports.obtenerResenaPorId = async (req, res) => {
+    try {
+        const resena = await Resena.findById(req.params.id).populate('juegoId', 'nombre');
         
-        const resena = await resena.find(filtro).pupolar('juego', 'nombre');
-        res.status(200).json(resena);
-    } catch (error) {
-        res.status(500).json({error: 'error al obtener las reseñas'});
-    }
-};
-
-exports.obtenerResenaporId = async (req, res) => {
-    try {
-        const resena =await resena.findByid(req.params.id).popular('juego', 'nombre');
-
         if (!resena) {
-            return res.status(404).json({nsg: 'resena no encontrada'});
+            return res.status(404).json({ msg: 'Reseña no encontrada' });
         }
+
         res.status(200).json(resena);
-    } catch (error){
-        res.status(500).json({error: 'error al buscar la reseña'});
+    } catch (error) {
+        res.status(500).json({ error: 'Error al buscar la reseña' });
     }
 };
 
-exports.actualizarTResena = async(req, res) =>{
-    try{
-        const resena = await resena.findbyIdAndUpdate(req.paramas.id, req.doy, {
-            new: true,
-            runValidators: true
-        })
+// Actualizar reseña
+exports.actualizarResena = async (req, res) => {
+    try {
+        const resenaActualizada = await Resena.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
 
-        if(!resena){
-            return res.status(404).json ({nsg: 'reseña no encontrado para actualizar'})
+        if (!resenaActualizada) {
+            return res.status(404).json({ msg: 'Reseña no encontrada para actualizar' });
         }
-        res.status(200).json(resena)
-    } catch (error){
-        res.status(400).json({
-        error: 'error al actualizar la reseña',
-        detalis: error.message
-    })
-    }
 
-}
-
-exports.eliminarResena = async (req, res) =>{
-    try{
-       const resena = await resena.findByIdAndDelate(req.paramas.id)
-
-    if(resena){
-        return res.status.json({nsg: 'reseña no encontrato para eliminar'})
-    } 
-    res.status(200).json({nsg: 'reseña eliminado exitosamente'});
+        res.status(200).json(resenaActualizada);
     } catch (error) {
-        res.status(500).json({error: 'error al eliminar la reseña'});
+        res.status(400).json({
+            error: 'Error al actualizar la reseña',
+            details: error.message
+        });
+    }
+};
+
+// Eliminar reseña
+exports.eliminarResena = async (req, res) => {
+    try {
+        const resenaEliminada = await Resena.findByIdAndDelete(req.params.id);
+
+        if (!resenaEliminada) {
+            return res.status(404).json({ msg: 'Reseña no encontrada para eliminar' });
+        }
+
+        res.status(200).json({ msg: 'Reseña eliminada exitosamente' });
+    } catch (error) {
+        res.status(500).json({ error: 'Error al eliminar la reseña' });
     }
 };
